@@ -1,45 +1,86 @@
-This is a [Next.js](https://nextjs.org) frontend bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app), backed by a Python (FastAPI) API in [`backend/`](./backend). The Next.js dev/prod server proxies `/api/*` requests to the backend via `next.config.ts` rewrites - see [`backend/README.md`](./backend/README.md) for backend setup.
+# ClassPilot AI
 
-## Getting Started
+ClassPilot is a tutoring-center app for turning a syllabus into editable lecture notes and an assessment, then helping teachers and students track learning. The frontend is built with Next.js; a FastAPI service handles the API, SQLite persistence, and Gemini-powered generation.
 
-Start the backend first (see [`backend/README.md`](./backend/README.md)):
+## What it can do
 
-```bash
-cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+- **Teachers:** create a unit from syllabus text, review and edit its notes and questions, add reference documents, regenerate content, and publish the unit.
+- **Learning support:** review weak-topic performance, create targeted remediation assignments, and generate weekly reports.
+- **Students:** open published units, complete assessments, review grading feedback, practice explaining topics in Feynman Mode, and request hints or follow-up practice.
+
+## Requirements
+
+- Node.js and npm
+- Python 3.10 or newer
+- A Google Gemini API key for AI generation, grading, embeddings, and related features
+
+## Run locally
+
+1. Set `GEMINI_API_KEY` in the backend terminal before starting the API. The backend reads process environment variables directly; it does not load `.env` files. In PowerShell, run `$env:GEMINI_API_KEY="your-key"`. In macOS or Linux, run `export GEMINI_API_KEY="your-key"`. You can also set `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`, and `REPORT_INTERVAL_MS` there if needed.
+
+2. In a terminal, install and run the API:
+
+   **Windows PowerShell**
+
+   ```powershell
+   cd backend
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   uvicorn main:app --reload --port 8000
+   ```
+
+   **macOS / Linux**
+
+   ```bash
+   cd backend
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn main:app --reload --port 8000
+   ```
+
+3. In a second terminal at the repository root, install and start the frontend:
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000). The interactive API docs are available at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+The frontend proxies `/api/*` to `http://127.0.0.1:8000` by default. Set `BACKEND_URL` in the root `.env` to use a different API address.
+
+## Configuration
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | API key used by Gemini features | Required for AI features |
+| `GEMINI_MODEL` | Text-generation model | `gemini-3.6-flash` |
+| `GEMINI_EMBEDDING_MODEL` | Embedding model for reference materials | `gemini-embedding-001` |
+| `REPORT_INTERVAL_MS` | In-process report scheduler interval in milliseconds | `600000` (10 minutes) |
+| `BACKEND_URL` | Backend target for the frontend API proxy | `http://127.0.0.1:8000` |
+
+The root `.env.example` documents the available settings. Next.js loads its settings from the root `.env`; export Gemini and scheduler settings in the backend process environment before launching Uvicorn. The scheduler interval is set to a short demo cadence; production deployments should use an appropriate scheduler or queue.
+
+## Project layout
+
+```text
+app/       Next.js pages and shared layout
+lib/       Frontend API client, types, and charts
+backend/   FastAPI service, routes, SQLite access, AI, and reports
+public/    Static assets
 ```
 
-Then, in another terminal, run the frontend dev server:
+The application database is SQLite and is created by the backend. See [`backend/README.md`](backend/README.md) for backend details.
+
+## Useful commands
+
+Run these from the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev    # Start the Next.js development server
+npm run build  # Build the frontend for production
+npm run start  # Serve the production build
+npm run lint   # Run ESLint
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
